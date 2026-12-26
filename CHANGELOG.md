@@ -28,6 +28,12 @@ grime, contact shadows, glow halos tinted by each floor's light colour, dust, fl
 **Checked:** all six floors build the pack and survive about 3,500 frames of random play each (including the stair levels); all earlier Level 0 and co-op tests still pass.
 **Not checked:** how it looks and runs on a real GPU; the floors' puzzles (elevator code, four keys, stairs, security gate) were not replayed this round.
 
+## Level 3 — Electrical Station: new map, layout and graphics  ✅ (needs your eyes)
+**Changed:** the 21x21 random maze with 2 breakers and a wire fuse box is replaced by a hand-laid 31x31 map: entrance hall, West and East substations, Generator Room (3 breakers each), gate panel with 9 lamps,
+doors Hounds cannot open, 2 crawlspaces, live puddles, Hounds that patrol their own section, ceiling pipes, the rust-concrete HD pack. The wire puzzle was removed (the real level ends on the breakers).
+Breaker states sync in co-op. **Checked:** reachability of all breakers and the gate, gate locked until 9/9, doors, crawl, puddle, Hound confinement and patrol, co-op sync, random play.
+**Not checked:** looks and frame rate on a real GPU; the geometry is not a copy of the real map (no reference available).
+
 ## Floor 3 stairs: no more "teleport"  ✅ (needs your eyes)
 **Found:** the swap itself is geometrically clean (no position, turn or height jump; the stair rise is exactly one storey), but the walls around the swap point differ between the two floors
 (about 1 cell in 6 within 2 m) and a black flash covered it. **Fixed:** removed the flash and draw the floor you are walking towards in place before the swap (`hqStairPrev`).

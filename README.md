@@ -71,6 +71,11 @@ Level 2 — Pipe Dreams gets the garage style with a rusty stain boost (`hq:2,ru
 Press **G** in Level 0, Level 1 or Level 2 to cycle quality (high / medium / low). It also steps down by itself if the frame rate drops. If anything in the pack fails, Level 0
 quietly keeps its old look. The code is in `index.html` (`HQT` = texture generator, `hqApply` / `hqTick` = runtime); `hqtex.js` and `hqrun.js` are readable copies.
 
+## Level 3 — Electrical Station (rebuilt)
+Entrance hall, West Substation, East Substation and a Generator Room, three breakers in each. All nine light the gate panel and power the exit. Coloured signs mark the three
+section doors (yellow West, blue East, red Generator); Hounds cannot open doors or use the two crawlspaces, so close doors behind you; blue puddles are live (stamina hit, and Hounds
+hear it). Based on community walkthroughs of the real level (three sections, nine breakers); the room-by-room geometry is our own. Map picture: `level3_map.png`. Uses the HD pack (`hq:2,rust:1`).
+
 ## Seamless stairs (Floor 3)
 The stairs on the three Floor 3 levels no longer flash black. While you are on a flight, the floor you are walking towards is already drawn in place (shifted onto this staircase and raised or
 lowered one storey: `hqStairPrev` in `index.html`, readable copy in `hqrun.js`), so when the real swap happens nothing you can see changes. It is built once per level and shown only near a flight.

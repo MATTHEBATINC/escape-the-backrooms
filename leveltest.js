@@ -80,12 +80,12 @@ if(process.argv[2]==='0'){
  ev('HQ.q=2;HQ.n=0;HQ.ft=16');for(let i=0;i<1600;i++)ev('hqTick(.05)');log(ev('HQ.q')===0,'slow frame rate steps quality down to low');
  ev('HQ.q=2;HQ.n=0;HQ.ft=16');for(let i=0;i<1600;i++)ev('hqTick(.012)');log(ev('HQ.q')===2,'fast frame rate keeps quality high');
  ev("st='play'");const q0=ev('HQ.q');ev("onkeydown({code:'KeyG',preventDefault(){}})");log(ev('HQ.q')===(q0+2)%3,'G key cycles quality');
- ev('HQ.q=2;hqTick(.016)');log(ev('fls.castShadow')===true,'flashlight shadows on in Level 0 (high quality)');ev('load(9)');ev('hqTick(.016)');log(ev('fls.castShadow')===false,'flashlight shadows off in levels without the pack ('+ev('L[9].t')+')');
- log(ev('L.filter(l=>l.hq).length')===8,'the pack is on for Level 0, Level 2 and the six Habitable Zone floors only');
+ ev('HQ.q=2;hqTick(.016)');log(ev('fls.castShadow')===true,'flashlight shadows on in Level 0 (high quality)');ev('load(10)');ev('hqTick(.016)');log(ev('fls.castShadow')===false,'flashlight shadows off in levels without the pack ('+ev('L[10].t')+')');
+ log(ev('L.filter(l=>l.hq).length')===9,'the pack is on for Levels 0, 2, 3 and the six Habitable Zone floors only');
 }
 if(process.argv[2]==='1'){
  console.log('\n--- Level 1 (Habitable Zone) graphics pack and crash test ---');
- const hz=ev("L.map((l,i)=>l.hq===2?i:-1).filter(i=>i>=0)");log(hz.length===7,'the six Habitable Zone floors and Level 2 (Pipe Dreams) have the pack');
+ const hz=ev("L.map((l,i)=>l.hq===2?i:-1).filter(i=>i>=0)");log(hz.length===8,'the six Habitable Zone floors, Level 2 and Level 3 have the garage-style pack');
  let seed=11;const r=()=>(seed=seed*16807%2147483647)/2147483647;
  for(const i of hz){ev(`load(${i});st='play'`);const ok=ev('HQ.dead')===0&&!!ev('HQ.gl')&&!!ev('HQ.du')&&!!ev('HQ.th');let err=null,fr=0;
   for(let t=0;t<12&&!err;t++){ev(`load(${i});st='play'`);const o=ev(`OP[${Math.floor(r()*ev('OP.length'))}]`);ev(`P.x=${(o[0]+.5)*.6};P.z=${(o[1]+.5)*.6};yaw=${r()*6.28}`);
@@ -116,5 +116,41 @@ if(process.argv[2]==='ph'){
    for(let f=0;f<300;f++){for(const k of['KeyW','KeyA','KeyD','ShiftLeft','KeyC'])ev(`k.${k}=${r()<(k==='KeyW'?.8:.15)?1:0}`);if(r()<.03)ev('eP=1');if(r()<.03)ev(`yaw+=${(r()-.5)*2}`);
     try{ev('loop('+(1000+fr*16)+')');fr++}catch(e){err=e;break}if(ev('st')!=='play')break}}
   log(!err,'  '+fr+' frames of random play without a crash')}
+}
+if(process.argv[2]==='3'){
+ console.log('\n--- Level 3 (Electrical Station) playthrough ---');
+const idx=ev("L.findIndex(l=>l.sp==='elec')");ev(`load(${idx});st='play'`);
+log(idx===9&&ev('L[lv].t').includes('Electrical'),'new Level 3 is in slot '+idx);
+log(ev('mons.length')===4&&ev("mons.every(m=>m.tp==='hound')"),'four Hounds spawned');
+// confinement: with doors closed, no Hound can path to the player
+log(ev("mons.every(m=>{const f=fld(G,Math.floor(P.x/S),Math.floor(P.z/S));return f[Math.floor(m.z/S)*N+Math.floor(m.x/S)]<0})"),'closed doors and crawlspaces keep every Hound away from the entrance hall');
+// reachability of every breaker (doors and crawlspaces passable to players)
+const reach=ev(`(()=>{const wk=(x,y)=>G[y]&&[0,5,7].includes(G[y][x]),s=[[Math.floor(P.x/S),Math.floor(P.z/S)]],seen=new Set([s[0].join()]);for(let q=0;q<s.length;q++){const[x,y]=s[q];for(const[a,b]of D){const X=x+a,Y=y+b;if(wk(X,Y)&&!seen.has(X+','+Y)){seen.add(X+','+Y);s.push([X,Y])}}}
+ const br=props.filter(p=>/breaker/.test(p.t()));return[br.length,br.every(p=>seen.has(Math.floor(p.x/S)+','+Math.floor(p.z/S))),seen.has(Math.floor(ex.x/S)+','+Math.floor(ex.z/S))]})()`);
+log(reach[0]===9&&reach[1]&&reach[2],'9 breakers ('+reach[0]+') and the gate are reachable from the start');
+// gate locked before the breakers
+at(ev('ex.x'),ev('ex.z'));press();log(ev('lv')===idx,'gate stays shut with 0/9');
+// throw all nine
+const pos=ev("props.filter(p=>/breaker/.test(p.t())).map(p=>[p.x,p.z])");
+pos.forEach(([x,z],k)=>{at(x,z);press();if(k===2)log(ev('L[lv].xm').includes('3/9'),'after three breakers: '+ev('L[lv].xm'))});
+log(ev('L[lv].xl')===0&&ev("props.filter(p=>/breaker/.test(p.t())).length")===0,'all nine thrown, gate unlocked');
+ev(`load(${idx});st='play'`);log(ev('L[lv].xl')===1&&ev("props.filter(p=>/breaker/.test(p.t())).length")===9,'restarting the level resets the breakers');
+// door: opens with E, then closes
+const d=ev('(()=>{const d=DRS[0];return[d.cx,d.cz]})()');at(d[0]+2,d[1]);press();step(40);log(ev('G[23][10]')===0,'West door opens');press();step(40);log(ev('G[23][10]')===7,'and closes again');
+// crawlspace and puddle
+at(31.5,82.5);step(1);log(ev('crawl')===1,'crouch forced in the crawlspace');
+ev('stam=1');at((3.5)*3,(20.5)*3);step(1);log(ev('stam')<.7,'live puddle zaps you (stamina '+ev('stam').toFixed(2)+')');
+log(ev('mons.some(m=>m.s===1)'),'the zap alerts a Hound');
+// finish: all breakers then walk out the gate
+ev(`load(${idx});st='play'`);ev("props.filter(p=>/breaker/.test(p.t())).forEach(p=>p.a())");at(ev('ex.x'),ev('ex.z'));press();log(ev('lv')===idx+1,'gate leads on to '+ev('L[lv].t'));
+// random play
+let seed=3;const r=()=>(seed=seed*16807%2147483647)/2147483647;let err=null,fr=0,moved=0;
+for(let t=0;t<14&&!err;t++){ev(`load(${idx});st='play'`);const o=ev(`OP[${Math.floor(r()*ev('OP.length'))}]`);ev(`P.x=${(o[0]+.5)*3};P.z=${(o[1]+.5)*3};yaw=${r()*6.28}`);const h0=ev('mons.map(m=>[m.x,m.z])');
+ for(let f=0;f<300;f++){for(const k of['KeyW','KeyA','KeyD','ShiftLeft','KeyC'])ev(`k.${k}=${r()<(k==='KeyW'?.8:.15)?1:0}`);if(r()<.05)ev('eP=1');if(r()<.02)ev('flt()');if(r()<.04)ev(`yaw+=${(r()-.5)*2}`);
+  try{ev('loop('+(1000+fr*16)+')');fr++}catch(e){err=e;break}if(ev('st')!=='play')break}
+ moved+=ev('mons.map(m=>[m.x,m.z])').filter((p,i)=>Math.hypot(p[0]-h0[i][0],p[1]-h0[i][1])>1).length}
+log(!err,'random play: '+fr+' frames without a crash'+(err?' — '+err.stack.split('\n')[0]:''));
+log(moved>10,'Hounds patrol (moved in '+moved+' of the trials, not frozen)');
+log(ev('HQ.dead')===0,'HD graphics built');
 }
 console.log(fails?('\n'+fails+' FAILED'):'\nALL PASSED');process.exit(fails?1:0);

@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node test.js",
-    "test:levels": "node leveltest.js 0 && node leveltest.js 1 && node leveltest.js ph"
+    "test:levels": "node leveltest.js 0 && node leveltest.js 1 && node leveltest.js ph && node leveltest.js 3"
   },
   "engines": {
     "node": ">=20"
